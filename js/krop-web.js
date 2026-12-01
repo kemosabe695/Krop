@@ -43,12 +43,14 @@ window.KROP_WEB_SURUM = "0.1.21 (telefon)";
     kaydetD();
     return { ok: true, username };
   }
-  // Deneme hesabı: bu cihazda ilk açılışta bir kez oluşturulur (admin / admin123)
+  // Deneme hesabı: admin / krop+ (şifre kuralına takılmaması için doğrudan eklenir).
+  // Önceki admin/admin123 hesabının şifresi krop+ yapılır; kullanıcı şifreyi değiştirdiyse dokunulmaz.
   const hazir = (async () => {
-    if (!D.meta.denemeHesabi) {
-      if (!adla('admin')) await register({ username: 'admin', displayName: 'Deneme', password: 'admin123' });
-      D.meta.denemeHesabi = '1'; kaydetD();
-    }
+    if (D.meta.denemeHesabi2) return;
+    const u = adla('admin'), salt = rastgele(16);
+    if (!u && !D.meta.denemeHesabi) D.users.push({ id: ++D.sonId, username: 'admin', display_name: 'Deneme', pass_hash: await ozet('krop+', salt), salt, created_at: simdi() });
+    else if (u && await dogru(u, 'admin123')) { u.salt = salt; u.pass_hash = await ozet('krop+', salt); }
+    D.meta.denemeHesabi = D.meta.denemeHesabi2 = '1'; kaydetD();
   })();
 
   // Oturum: sekme açık kaldıkça sürer (sayfa yenilenince yeniden giriş istemez)

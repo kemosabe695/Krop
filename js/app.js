@@ -146,7 +146,7 @@ function setAuthMode(m) {
   $('a-submit').textContent = m === 'login' ? 'Giriş yap' : 'Hesap oluştur';
   $('a-err').textContent = '';
   $('a-ok').textContent = '';
-  $('a-hint').textContent = m === 'register' ? 'Hesabın yalnızca bu telefonda saklanır. Şifren düz metin olarak tutulmaz.' : 'Denemek için: kullanıcı adı admin, şifre admin123';
+  $('a-hint').textContent = m === 'register' ? 'Hesabın yalnızca bu telefonda saklanır. Şifren düz metin olarak tutulmaz.' : 'Denemek için: kullanıcı adı admin, şifre krop+';
 }
 async function showAuth() {
   showScreen('auth');
