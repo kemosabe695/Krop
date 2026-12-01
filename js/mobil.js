@@ -6,7 +6,8 @@
   b.id = 'menu-btn'; b.type = 'button'; b.setAttribute('aria-label', 'Menü');
   b.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
   tb.insertBefore(b, tb.firstChild);
-  const perde = document.createElement('div'); perde.id = 'menu-perde'; document.body.appendChild(perde);
+  // Perde menüyle aynı katmanda olmalı; yoksa menünün üstüne çıkıp onu karartır ve dokunmayı engeller
+  const perde = document.createElement('div'); perde.id = 'menu-perde'; document.getElementById('screen-app').appendChild(perde);
   const kapat = () => document.body.classList.remove('menu-acik');
   b.addEventListener('click', () => { if (!document.getElementById('screen-app').hidden) document.body.classList.toggle('menu-acik'); });
   perde.addEventListener('click', kapat);
@@ -15,7 +16,13 @@
   new MutationObserver(() => kapat()).observe(document.getElementById('content'), { childList: true });
 
   // Çevrimdışı çalışma ve ana ekrana ekleme için
-  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if ('serviceWorker' in navigator) {
+    // Yeni sürüm yüklenince sayfa bir kez kendiliğinden yenilenir
+    const eskiVardi = !!navigator.serviceWorker.controller;
+    let yenilendi = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (eskiVardi && !yenilendi) { yenilendi = true; location.reload(); } });
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {}));
+  }
 
   const yuklu = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   let istem = null;
